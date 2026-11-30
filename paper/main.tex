@@ -1,0 +1,364 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\emergencystretch=2em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Machine-Checked Small-Side Bounds, 300-Box cake\_lpr Certification, and Proof-Mechanism Barriers for the Gowers-Long Conjecture},
+  pdfauthor={Christopher Hamilton}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title{Machine-Checked Small-Side Bounds, 300-Box \texttt{cake\_lpr} Certification,\\
+and Proof-Mechanism Barriers for the Gowers--Long Conjecture}
+
+\author{Christopher Hamilton\\
+\small Independent Researcher\\
+\small \texttt{christopherhamiltonresearch@gmail.com}}
+
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A sequence of triples $a^{(1)}, \dots, a^{(L)} \in \{1, \dots, n\}^3$ is called \emph{$2$-increasing} if for every $i < j$, $a^{(i)}$ is strictly smaller than $a^{(j)}$ in at least two of the three coordinates. Letting $F(n)$ denote the maximum length of such a sequence, Loh (\texttt{arXiv:1505.07312}) and Gowers--Long (\emph{Combin.\ Probab.\ Comput.}~2021, \texttt{arXiv:1609.08688}, Conjecture~1.8; formalized in Google DeepMind's \texttt{FormalConjectures} as \texttt{Arxiv.\guillemotleft 1609.08688\guillemotright.maximalLength\_le\_strong}) conjectured the sharp upper bound $F(n) \le n^{3/2}$, or equivalently $F(r, s, t) \le \sqrt{rst}$ for every rectangular box $[r] \times [s] \times [t]$. The general conjecture ($r \ge 4$) remains open.
+
+We present three rigorously separated contributions backed by a 1,069-line standalone Lean~4 (\texttt{v4.33.1}, Mathlib) proof package (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only) and 4.56\,GB of \texttt{cake\_lpr}-checked binary LRAT refutations:
+\begin{enumerate}
+  \item \textbf{Machine-checked Lean~4 theorems:} We formalize the 3-fold cyclic mixed-radix box-lift theorem $L^3 \le F(rst)$ (\texttt{pow\_three\_le\_maximalLength\_of\_box}), prove sharp linear \emph{and} quadratic bounds for all boxes with smallest side $r \le 2$ ($3L \le 2(Y+Z)$ and $L^2 \le 2YZ$) and $r \le 3$ ($5L \le 4(Y+Z)$ via integer discharging and, independently, $L^2 \le 3YZ$ via weighted real discharging, sharp on $(3, 3m, m)$), and machine-check the 15-point barrier witness (\texttt{engineB\_witness\_isIncreasing\textsubscript{2}}).
+  \item \textbf{300/300 \texttt{cake\_lpr}-verified UNSAT box certificates:} Using \texttt{CaDiCaL 3.1.0} binary LRAT checked by the formally verified checker \texttt{cake\_lpr}, we certify \textbf{300/300 \texttt{s VERIFIED UNSAT}} across all 293 non-cubic boxes with $r \ge 3$, $rst \le 600$, and nontrivial threshold $L = \lfloor \sqrt{rst} \rfloor + 1 \le rs$ (62 with $rst \le 220$ and 231 with $221 \le rst \le 600$; all $r \le 2$ boxes are proved unconditionally in Lean~4), all 5 cubes $n = 4 \dots 8$ at $\lfloor n^{3/2} \rfloor + 1$, the sharpened cube upper bound $F(8) \le 21$ via $(8, 8, 8; 22)$ (strictly stronger than $\lfloor 8^{3/2} \rfloor = 22$), and the post-600 tight box $(6, 8, 13; 25)$ ($V = 624$). Eight representative CNF/LRAT pairs (10.5\,MB / 10.0\,MiB) are bundled for immediate live \texttt{cake\_lpr} replay, while all 300 deterministic CNFs and binary LRAT SHA-256 digests are attested in \path{proofs/lrat_certification_receipts.json}.
+  \item \textbf{Five verified proof-mechanism barriers (B1--B5):} We establish explicit, machine-checked finite obstructions ruling out bilinear sum-of-squares Gram certificates (8-point hole path), binary time-cut entropy induction (5-point exact-rational refutation), pairwise order-free arguments (5-triple directed $3$-cycle), coordinate-split entropy induction (15-point Lean-verified witness with $\max 2^{15G} = 3^9 5^{15}/(2^{10} 7^{14}) < 1$ across all 157 binary cuts), and bounded-component discharging at $r = 4$ (an explicit $(4N+2)$-edge single-path family), together with a qualitative dyadic tensor-amplification remark.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A sequence $a^{(1)}, \dots, a^{(L)} \in [r] \times [s] \times [t]$ (where $[m] := \{1, \dots, m\}$) is \emph{$2$-increasing} if whenever $1 \le i < j \le L$, at least two of the inequalities $a^{(i)}_1 < a^{(j)}_1$, $a^{(i)}_2 < a^{(j)}_2$, $a^{(i)}_3 < a^{(j)}_3$ hold. Let $F(r, s, t)$ denote the maximum length of a $2$-increasing sequence in $[r] \times [s] \times [t]$, and write $F(n) := F(n, n, n)$.
+
+This problem arose from Loh's study of $1$-color-avoiding directed paths in $3$-colored tournaments~\cite{loh2015directed}, linked to the Ruzsa--Szemer\'edi $(6,3)$-theorem and further developed by Tidor--Wang--Yang~\cite{tidor2016color}, Gowers--Long~\cite{gowers2021length}, and Fox--Sudakov--Wigderson~\cite{fox2025color}. Loh established $F(n) = o(n^2)$ via the triangle removal lemma; Gowers and Long~\cite{gowers2021length} showed that \emph{unordered} pairwise $2$-comparable sets of triples (equivalently, Sherman Stein's tripod packings) beat the $3/2$ exponent with size $\Omega(n^{1.546})$, whereas for \emph{ordered} $2$-increasing sequences they proved the first polynomial saving $F(n) \le n^{2 - c}$ for an explicit constant $c > 0$ (improving on Loh's $o(n^2)$ bound, while the sharpest known lower bound remains $F(n) = \Omega(n^{3/2})$) and posed Conjecture~1.8:
+\begin{equation}
+  \label{eq:gl-conj}
+  F(n) \le n^{3/2} \qquad (\forall\, n \ge 1).
+\end{equation}
+By the 3-fold cyclic product construction (Section~\ref{sec:lift}),~\eqref{eq:gl-conj} is equivalent to the rectangular box inequality
+\begin{equation}
+  \label{eq:box-conj}
+  F(r, s, t) \le \sqrt{rst} \qquad (\forall\, r, s, t \ge 1).
+\end{equation}
+The problem is formalized in Google DeepMind's \texttt{FormalConjectures}~\cite{firsching2026formalconjectures} as \texttt{Arxiv.\allowbreak\guillemotleft 1609.08688\guillemotright.\allowbreak maximalLength\_\allowbreak le\_\allowbreak strong}.
+
+\subsection{Scope, Honesty Boundary, and Verification Tiers}
+
+Conjecture~\eqref{eq:gl-conj} for general $n$ (and~\eqref{eq:box-conj} for $r \ge 4$) remains \textbf{open}. Table~\ref{tab:gl-tiers} separates every result in this paper and its companion archive \path{gowers-long-2inc-certs} by exact verification tier.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{3.9cm}p{4.4cm}p{3.1cm}p{4.5cm}@{}}
+\toprule
+Result & Mathematical Scope & Verification Tier & Primary Artifact \\
+\midrule
+3-fold cyclic box lift & Any $L$-seq.\ in $[r]\times[s]\times[t] \implies L^3 \le F(rst)$ & Lean~4 kernel proof & \texttt{pow\_three\_le\_maximalLength\_of\_box} \\
+Sharp $r = 2$ bounds & $3L \le 2(Y+Z)$ and $L^2 \le 2YZ$ ($\forall\, Y, Z$) & Lean~4 kernel proof & \texttt{box\_two\_linear\_bound}, \texttt{box\_two\_sq\_bound} \\
+Sharp $r = 3$ bounds & $5L \le 4(Y+Z)$ \emph{and} $L^2 \le 3YZ$ ($\forall\, Y, Z$; sharp at $(3,3m,m)$) & Lean~4 kernel proof & \texttt{box\_three\_linear\_bound}, \texttt{box\_three\_sq\_bound} \\
+Engine~B witness validity & 15-triple sequence in $[7]\times[6]\times[7]$ is $2$-increasing & Lean~4 kernel proof & \texttt{engineB\_witness\_isIncreasing\textsubscript{2}} \\
+300-box UNSAT certification & All 293 non-cubic ($r \ge 3$, $rst \le 600$, $L = \lfloor\sqrt{rst}\rfloor+1 \le rs$), 5 cubes $n=4..8$, sharpened $F(8) \le 21$, $(6,8,13; 25)$ & \texttt{CaDiCaL 3.1.0} LRAT + \texttt{cake\_lpr} (300/300; 8 samples bundled, 292 receipt-attested) & \path{lrat_certification_receipts.json}, \path{proofs/samples/} \\
+Post-600 Kissat \& DP census & $(7,8,13; 27)$ UNSAT (Kissat, no LRAT); 5,933 exact DP boxes ($r \in \{2,3,4\}$) & Solver-checked (non-LRAT) \& exact C++17 DP & \path{proofs/non_lrat_logs/}, \path{src/chain_dp.cpp} \\
+Five verified barriers (B1--B5) & SOS, time-cut, pairwise cycle, Engine~B (157 cuts), $r=4$ unbounded paths & Pen-and-paper proofs + exact \texttt{Fraction} checks & Section~\ref{sec:barriers}, \path{verify_all.py} \\
+\bottomrule
+\end{tabular}}
+\caption{Exact verification tiers across this paper and the archive \texttt{gowers-long-2inc-certs}.}
+\label{tab:gl-tiers}
+\end{table}
+
+\section{Box-Lift Theorem and Weighted Spectral Equivalence}
+\label{sec:lift}
+
+Let $a \prec_2 b$ denote that $a, b \in \N^3$ satisfy $a_c < b_c$ for at least two coordinates $c \in \{0, 1, 2\}$. Note that $\prec_2$ is \emph{not} transitive in general (Section~\ref{sec:barriers}, Barrier~B3); a sequence $a^{(1)}, \dots, a^{(L)}$ is $2$-increasing precisely when $a^{(i)} \prec_2 a^{(j)}$ for \emph{every} pair $i < j$.
+
+\subsection{Lean~4 3-Fold Cyclic Mixed-Radix Box Lift}
+
+\begin{theorem}[3-fold cyclic box lift; Lean~4 \texttt{BoxLift.lean}]
+\label{thm:boxlift}
+Let $s$ be a $2$-increasing sequence of length $L$ inside $[r] \times [q] \times [t]$. Then
+\begin{equation}
+  \label{eq:lift}
+  L^3 \le F(rqt).
+\end{equation}
+In particular, any box witness with $L > \sqrt{rqt}$ refutes $F(n) \le n^{3/2}$ at $n = rqt$ (\texttt{not\_\allowbreak maximalLength\_\allowbreak le\_\allowbreak strong\_\allowbreak of\_\allowbreak box}).
+\end{theorem}
+
+\begin{proof}[Proof structure (formalized in \texttt{GowersLongCerts/BoxLift.lean})]
+Define the mixed-radix encoding $\mathrm{enc}(d_1, d_2; x_0, x_1, x_2) := (x_0 - 1) d_1 d_2 + (x_1 - 1) d_2 + x_2 \in [d_0 d_1 d_2]$. For each index triple $(u, v, w) \in [L]^3$ ordered lexicographically, form the lifted triple $\Phi(u, v, w) \in [rqt]^3$ with coordinates
+\begin{align*}
+  \Phi_0(u, v, w) &= \mathrm{enc}\bigl(q, t;\, s_u(0), s_v(1), s_w(2)\bigr), \\
+  \Phi_1(u, v, w) &= \mathrm{enc}\bigl(t, r;\, s_u(1), s_v(2), s_w(0)\bigr), \\
+  \Phi_2(u, v, w) &= \mathrm{enc}\bigl(r, q;\, s_u(2), s_v(0), s_w(1)\bigr).
+\end{align*}
+If $(u, v, w) <_{\mathrm{lex}} (u', v', w')$, consider the first differing position:
+\begin{itemize}
+  \item If $u < u'$, then $s_u \prec_2 s_{u'}$ gives at least two coordinates $c$ with $s_u(c) < s_{u'}(c)$, making the corresponding most-significant digits of $\Phi$ strictly larger and hence $\Phi(u, v, w) \prec_2 \Phi(u', v', w')$.
+  \item If $u = u'$ and $v < v'$, the leading digits agree and $s_v \prec_2 s_{v'}$ forces at least two middle digits strictly larger, again giving $\Phi(u, v, w) \prec_2 \Phi(u', v', w')$.
+  \item If $u = u', v = v', w < w'$, the leading and middle digits agree and $s_w \prec_2 s_{w'}$ forces at least two least-significant digits strictly larger.
+\end{itemize}
+Thus $\Phi$ produces a $2$-increasing sequence of length $L^3$ in $[rqt]^3$.
+\end{proof}
+
+\subsection{Exact Weighted Spectral Equivalence}
+
+For any $2$-increasing sequence $P \subset [r] \times [s] \times [t]$, define its \emph{trilinear spectral norm}
+\begin{equation}
+  \label{eq:lambda}
+  \Lambda(P) := \max_{\substack{p \in \R_{\ge 0}^r,\; q \in \R_{\ge 0}^s,\; w \in \R_{\ge 0}^t \\ \|p\|_2 = \|q\|_2 = \|w\|_2 = 1}} \sum_{(x, y, z) \in P} p_x\, q_y\, w_z
+  = \max_{\|p\|_2 = 1} \Bigl\| \sum_{x=1}^r p_x A_x \Bigr\|_{\mathrm{op}},
+\end{equation}
+where $A_x \in \{0, 1\}^{s \times t}$ is the adjacency matrix of slice $x$ ($A_x(y, z) = 1 \iff (x, y, z) \in P$).
+
+\begin{proposition}[Weighted spectral equivalence]
+\label{prop:spectral}
+Conjecture~\eqref{eq:gl-conj} ($F(n) \le n^{3/2}$ for all $n \ge 1$) holds if and only if $\Lambda(P) \le 1$ for every $2$-increasing sequence $P$.
+\end{proposition}
+
+\begin{proof}
+If $\Lambda(P) \le 1$, choosing uniform unit vectors $p_x = r^{-1/2}, q_y = s^{-1/2}, w_z = t^{-1/2}$ immediately yields $|P|/\sqrt{rst} \le \Lambda(P) \le 1$, i.e., $|P| \le \sqrt{rst}$. Conversely, suppose some ordered $2$-increasing pattern $P \subset [r]\times[s]\times[t]$ satisfies $\Lambda(P) > 1$. By continuity, approximate a maximizing triple by strictly positive rational vectors and clear denominators to obtain positive integer vectors $p \in \Z_{>0}^r$, $q \in \Z_{>0}^s$, $w \in \Z_{>0}^t$ with $\sum_{(i,j,k) \in P} p_i q_j w_k > \|p\|_2 \|q\|_2 \|w\|_2$. Choose a common positive integer multiplier $D$ such that
+\[
+  u_{ijk} := \frac{D\, p_i q_j}{w_k}, \qquad v_{ijk} := \frac{D\, p_i w_k}{q_j}, \qquad d_{ijk} := \frac{D\, q_j w_k}{p_i}
+\]
+are all positive integers for every $(i, j, k) \in P$. Replace coordinate level $i$ by a contiguous interval of length $(D p_i)^2$, level $j$ by $(D q_j)^2$, and level $k$ by $(D w_k)^2$, giving a box of dimensions $R = D^2 \|p\|_2^2$, $S = D^2 \|q\|_2^2$, $T = D^2 \|w\|_2^2$. Inside the block for $(i, j, k) \in P$, place the 3-fold cyclic product of the two-coordinate chains of lengths $u_{ijk}, v_{ijk}, d_{ijk}$: its side lengths are $u_{ijk} v_{ijk} = (D p_i)^2$, $u_{ijk} d_{ijk} = (D q_j)^2$, $v_{ijk} d_{ijk} = (D w_k)^2$, and its cardinality is $u_{ijk} v_{ijk} d_{ijk} = D^3 p_i q_j w_k$. Concatenating the blocks in the coarse order of $P$ preserves every coarse strict comparison between distinct blocks and produces a $2$-increasing sequence of length $L = D^3 \sum_{(i,j,k) \in P} p_i q_j w_k$ satisfying
+\[
+  \frac{L}{\sqrt{RST}} = \frac{\sum_{(i,j,k) \in P} p_i q_j w_k}{\|p\|_2 \|q\|_2 \|w\|_2} > 1.
+\]
+Applying Theorem~\ref{thm:boxlift} then refutes $F(n) \le n^{3/2}$ at $n = RST$.
+\end{proof}
+
+\section{Lean~4 Small-Side Theorems (\texorpdfstring{$r \le 2$}{r <= 2} and \texorpdfstring{$r \le 3$}{r <= 3})}
+\label{sec:r3}
+
+View a $2$-increasing sequence $s$ in $[r] \times [Y] \times [Z]$ as an $r$-edge-colored bipartite graph $G_s$ on vertex bipartition $[Y] \sqcup [Z]$, where each triple $(x, y, z)$ in $s$ produces an edge $(y, z)$ of color $x \in [r]$. Because any two distinct triples sharing two coordinates cannot differ strictly in two coordinates, $G_s$ is a simple graph (no parallel edges), and every vertex has at most one incident edge of each color $x$ (\texttt{coMonotone\_0/1/2} in \texttt{SmallSides.lean}).
+
+\subsection{Forbidden Colored Paths and Component Ceiling at \texorpdfstring{$r \le 3$}{r <= 3}}
+
+The total order of $s$ imposes two strict local graph obstructions, both formalized in \texttt{GowersLongCerts/SmallSides.lean}:
+\begin{lemma}[Forbidden colored paths; Lean~4 \texttt{SmallSides.lean}]
+\label{lem:paths}
+In the $x$-colored bipartite graph $G_s$ of any $2$-increasing sequence $s$:
+\begin{enumerate}
+  \item (\texttt{no\_3path\_same\_end\_color\_z}, \texttt{no\_3path\_same\_end\_color\_y}) No simple $3$-edge path $e_1 - e_2 - e_3$ can have the same color on both end edges ($x(e_1) = x(e_3)$).
+  \item (\texttt{no\_5path\_three\_colors\_z}, \texttt{no\_5path\_three\_colors\_y}) If $r \le 3$, then $G_s$ contains \emph{no} simple $5$-edge path whatsoever. Consequently, every connected component of $G_s$ is a tree with at most $4$ edges (its tightest configuration being a $4$-edge path colored $a\text{-}b\text{-}c\text{-}a$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof idea]
+For~(1), if $e_1 = (a, y_1, z_1)$ and $e_3 = (a, y_2, z_2)$ share color $a$ while $e_2 = (b, y_2, z_1)$ bridges them ($b \neq a$), co-monotonicity of color $a$ forces either $(y_1 < y_2, z_1 < z_2)$ or $(y_2 < y_1, z_2 < z_1)$; in either case comparing $e_1, e_2, e_3$ forces a contradiction with $e_1 \prec_2 e_2$ vs $e_2 \prec_2 e_3$ on the shared coordinates $z_1$ and $y_2$. For~(2), along a $5$-edge simple path with only $3$ colors, every $3$-edge subpath must use all $3$ distinct colors by~(1), forcing the color pattern $a\text{-}b\text{-}c\text{-}a\text{-}b$. Comparing the first $a$-edge, middle $b$-edge, $c$-edge, second $a$-edge, and last $b$-edge yields a directed $\prec_2$-triangle, impossible in a $2$-increasing sequence (\texttt{no\_lt\textsubscript{2}\_triangle}).
+\end{proof}
+
+\subsection{Independent Discharging Proofs of Both Linear and Quadratic Bounds}
+
+A critical subtlety for $r = 3$: the linear bound $5L \le 4(Y + Z)$ (i.e., $L \le \lfloor 4(Y+Z)/5 \rfloor$) does \emph{not} algebraically imply the quadratic box conjecture $L^2 \le 3YZ$ when $Y$ and $Z$ are unbalanced! For example, on the sharp family $(3, 3m, m)$, $4(3m + m)/5 = 3.2m > 3m = \sqrt{3(3m)m}$. We therefore prove \emph{both} inequalities independently inside Lean~4, using integer discharging for the linear bound and real weighted discharging for the quadratic bound.
+
+\begin{theorem}[Sharp small-side bounds for $r \le 2$ and $r \le 3$; Lean~4 \texttt{SmallSides.lean}]
+\label{thm:smallsides}
+Let $s$ be any $2$-increasing sequence of length $L$ inside $[r] \times [Y] \times [Z]$.
+\begin{enumerate}
+  \item If $r = 2$: both $3L \le 2(Y + Z)$ (\texttt{box\_two\_linear\_bound}) and $L^2 \le 2YZ$ (\texttt{box\_two\_sq\_bound}) hold.
+  \item If $r = 3$: both
+  \begin{equation}
+    \label{eq:r3-both}
+    5L \le 4(Y + Z) \qquad\text{and}\qquad L^2 \le 3YZ
+  \end{equation}
+  hold (\texttt{box\_three\_linear\_bound} and \texttt{box\_three\_sq\_bound}). Moreover, $L^2 \le 3YZ$ is sharp for every $m \ge 1$ on the box $(3, 3m, m)$ via $P_m = \{(i,\, 3(k-1) + i,\, k) : 1 \le k \le m,\, 1 \le i \le 3\}$ of length $L = 3m$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Discharging proof of Theorem~\ref{thm:smallsides}(2)]
+Consider the $3$-edge-colored bipartite graph $G_s$ on $[Y] \sqcup [Z]$ with $L$ edges and maximum degree $\le 3$. For each edge $i = (x_i, y_i, z_i)$, write $d_Y(i) := \deg(y_i) \in \{1, 2, 3\}$ and $d_Z(i) := \deg(z_i) \in \{1, 2, 3\}$. By Lemma~\ref{lem:paths}(1)--(2), two structural constraints hold everywhere in $G_s$ (both formalized in \path{SmallSides.lean}):
+\begin{enumerate}
+  \item Every vertex of degree $3$ has only degree-$1$ neighbors (\texttt{deg\_z\_eq\_one\_of\_deg\_y\_eq\_three}, \texttt{deg\_y\_eq\_one\_of\_deg\_z\_eq\_three}).
+  \item Every edge $i$ with $(d_Y(i), d_Z(i)) = (2, 2)$ shares either its $Y$-vertex with a $(2, 1)$-leaf edge or its $Z$-vertex with a $(1, 2)$-leaf edge (\texttt{deg2\_has\_leaf\_mate}); otherwise extending both ends yields a $5$-path or repeated end-color $3$-path.
+\end{enumerate}
+
+\emph{Linear bound $5L \le 4(Y + Z)$ (\texttt{box\_three\_linear\_bound}):} Assign initial charge $\mathrm{ch}_0(i) := 12/d_Y(i) + 12/d_Z(i) \in \Z$ to every edge $i$, so $\sum_i \mathrm{ch}_0(i) \le 12(Y + Z)$. Every $(2, 1)$-leaf edge sends $+3$ along its degree-$2$ $Y$-vertex to its unique mate; every $(1, 2)$-leaf edge sends $+3$ along its degree-$2$ $Z$-vertex to its unique mate. Checking all feasible degree pairs $(d_Y, d_Z)$:
+\begin{itemize}
+  \item $(1, 1)$: $12 + 12 = 24 \ge 15$;
+  \item $(1, 3)$ and $(3, 1)$: $12 + 4 = 16 \ge 15$ (no transfers);
+  \item $(2, 1)$ and $(1, 2)$: $6 + 12 - 3 = 15$ (sends at most $3$);
+  \item $(2, 2)$: $6 + 6 + 3 = 15$ (receives $+3$ from at least one leaf mate by~(2)).
+\end{itemize}
+Hence $15L \le \sum_i \mathrm{ch}(i) \le 12(Y + Z)$, giving $5L \le 4(Y + Z)$.
+
+\emph{Quadratic bound $L^2 \le 3YZ$ (\texttt{box\_three\_weighted\_bound}, \texttt{box\_three\_sq\_bound}):} Assuming $Y, Z > 0$, set $u_0 := \sqrt{3Z}/(2\sqrt{Y}) > 0$ and $v_0 := \sqrt{3Y}/(2\sqrt{Z}) > 0$, so that $4 u_0 v_0 = 3$ and $u_0 Y + v_0 Z = \sqrt{3YZ}$. Assign initial real charge $\mathrm{ch}_0(i) := u_0/d_Y(i) + v_0/d_Z(i)$, with total budget $\sum_i \mathrm{ch}_0(i) \le u_0 Y + v_0 Z = \sqrt{3YZ}$. By AM--GM using $4 u_0 v_0 = 3$:
+\begin{align*}
+  u_0 + v_0 &\ge \sqrt{3} > 1, & u_0 + \tfrac{v_0}{3} &\ge 2\sqrt{\tfrac{u_0 v_0}{3}} = 1, & \tfrac{u_0}{3} + v_0 &\ge 1, \\
+  u_0 + \tfrac{v_0}{2} &\ge \sqrt{\tfrac{3}{2}} > 1, & \tfrac{u_0}{2} + v_0 &\ge \sqrt{\tfrac{3}{2}} > 1, & u_0 + \tfrac{3v_0}{2} &\ge 2, \quad \tfrac{3u_0}{2} + v_0 \ge 2.
+\end{align*}
+Now every $(2, 1)$-leaf edge sends its nonnegative surplus $u_0/2 + v_0 - 1 \ge 0$ along $Y$ to its mate, retaining charge $\ge 1$; symmetrically every $(1, 2)$-leaf edge sends $u_0 + v_0/2 - 1 \ge 0$ along $Z$ to its mate, retaining charge $\ge 1$. Every $(2, 2)$-edge receives at least one of these transfers by~(2), finishing with either $(u_0/2 + v_0/2) + (u_0/2 + v_0 - 1) = u_0 + \frac{3}{2}v_0 - 1 \ge 1$ or $\frac{3}{2}u_0 + v_0 - 1 \ge 1$. Since $(1,1)$, $(1,3)$, and $(3,1)$ edges already satisfy $\mathrm{ch}_0 \ge 1$, every edge finishes with charge $\ge 1$, proving $L \le \sqrt{3YZ}$, i.e., $L^2 \le 3YZ$.
+\end{proof}
+
+All seven Lean~4 theorems in \texttt{GowersLongCerts} compile under Lean~\texttt{v4.33.1} + Mathlib~\texttt{v4.33.1} with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only (Table~\ref{tab:gl-lean}).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lean~4 Theorem Identifier & Mathematical Statement & Axioms \\
+\midrule
+\texttt{Lane2.Wave1.pow\_three\_le\_maximalLength\_of\_box} & $L$-seq.\ in $[r]\times[q]\times[t] \implies L^3 \le F(rqt)$ & \texttt{p, c, q} \\
+\texttt{Lane2.Wave1.not\_maximalLength\_le\_strong\_of\_box} & $L^2 > rqt \implies \neg(\forall n,\, F(n) \le n^{3/2})$ & \texttt{p, c, q} \\
+\texttt{GowersLongCerts.R3.box\_two\_linear\_bound} & $r = 2 \implies 3L \le 2(Y + Z)$ & \texttt{p, c, q} \\
+\texttt{GowersLongCerts.R3.box\_two\_sq\_bound} & $r = 2 \implies L^2 \le 2YZ$ & \texttt{p, c, q} \\
+\texttt{GowersLongCerts.R3.box\_three\_linear\_bound} & $r = 3 \implies 5L \le 4(Y + Z)$ & \texttt{p, c, q} \\
+\texttt{GowersLongCerts.R3.box\_three\_sq\_bound} & $r = 3 \implies L^2 \le 3YZ$ & \texttt{p, c, q} \\
+\texttt{GowersLongCerts.R3.engineB\_witness\_isIncreasing\textsubscript{2}} & 15-triple witness in $[7]\times[6]\times[7]$ is $2$-increasing & \texttt{p, q} \\
+\bottomrule
+\end{tabular}}
+\caption{All 7 exported Lean~4 theorems audited by \texttt{lean/AxiomAudit.lean} (1,069 total Lean lines). Axiom codes: \texttt{p} = \texttt{propext}, \texttt{c} = \texttt{Classical.choice}, \texttt{q} = \texttt{Quot.sound}.}
+\label{tab:gl-lean}
+\end{table}
+
+\subsection{Why \texorpdfstring{$r = 4$}{r = 4} Breaks Bounded-Component Discharging}
+
+At $r = 3$, every connected component of $G_s$ has at most $4$ edges. At $r = 4$, this fails completely: for every $N \ge 1$, defining $z_1 = 1$, $z_{2k} = 2k + 1$, $z_{2k+1} = 2k$ ($1 \le k \le N$), and placing the $4N + 2$ triples
+\[
+  (a_m, m, z_m), \quad (a_m + 1, m + 1, z_m) \qquad (1 \le m \le 2N + 1,\; a_m = 1 \text{ if } m \text{ odd, } 3 \text{ if } m \text{ even})
+\]
+sorted by $(z, y)$ yields a valid $2$-increasing sequence in $[4] \times [2N + 2] \times [2N + 1]$ whose bipartite graph $G_s$ is a \emph{single connected path} of $4N + 2$ edges and $4N + 3$ vertices (verified for $N \in \{1, 2, 5, 10\}$ in \path{verify_all.py}). Thus any proof of $L^2 \le 4YZ$ for $r = 4$ cannot rely solely on bounded component size in $G_s$.
+
+\section{300-Box \texttt{cake\_lpr} Machine-Checked Certification}
+\label{sec:lrat}
+
+Prior computational checks of the rectangular box conjecture~\eqref{eq:box-conj} covered non-cubic boxes up to volume $rst \le 220$. To extend this frontier with formally verified refutation proofs, we wrote a clean order-encoded DIMACS CNF generator (\path{src/encode_box_cnf.py}):
+\begin{itemize}
+  \item By endpoint extremality, any $2$-increasing sequence of length $L$ in $[r] \times [s] \times [t]$ can be adjusted to start at $a^{(0)} = (1, 1, 1)$ and end at $a^{(L-1)} = (r, s, t)$, leaving $L - 2$ interior triples encoded by order variables $g_{k, c, v} \equiv [a^{(k)}_c \ge v]$ ($2 \le v \le d_c$) and comparison variables $\ell_{u, v, c} \equiv [a^{(u)}_c < a^{(v)}_c]$.
+  \item Pairwise $2$-increasingness is encoded by the three $2$-clauses $(\ell_{u,v,0} \vee \ell_{u,v,1})$, $(\ell_{u,v,0} \vee \ell_{u,v,2})$, $(\ell_{u,v,1} \vee \ell_{u,v,2})$ together with order-chaining implications.
+  \item When $r = s$ (or $s = t$), exact coordinate-permutation symmetry breaking constrains $a^{(1)}_0 \le a^{(1)}_1$ (or $a^{(1)}_1 \le a^{(1)}_2$) without loss of generality.
+\end{itemize}
+
+Every CNF was solved by \texttt{CaDiCaL 3.1.0}~\cite{biere2024cadical} emitting binary LRAT proofs (\texttt{--lrat --binary=true}), and every single proof was independently checked by the formally verified CakeML proof checker \texttt{cake\_lpr}~\cite{tan2021cakelpr} until it printed \texttt{s VERIFIED UNSAT}. Table~\ref{tab:lrat} summarizes the complete 300-box certification run.
+
+\begin{table}[ht]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Category & Scope & Certified / Total & Cumulative CaDiCaL (s) & Cumulative \texttt{cake\_lpr} (s) & Checked Binary LRAT \\
+\midrule
+\texttt{noncubic\_le220} & $rst \le 220$, $r \ge 3$, $L = \lfloor\sqrt{rst}\rfloor + 1 \le rs$ & 62 / 62 & 1.05 & 0.35 & 6.34\,MB \\
+\texttt{noncubic\_221\_600} & $221 \le rst \le 600$, $r \ge 3$, $L = \lfloor\sqrt{rst}\rfloor + 1 \le rs$ & 231 / 231 & 988.74 & 164.32 & 4.29\,GB \\
+\texttt{cube\_le600} & Cubes $n = 4, 5, 6, 7, 8$ at $L = \lfloor n^{3/2} \rfloor + 1$ & 5 / 5 & 12.95 & 2.27 & 55.43\,MB \\
+\texttt{cube\_exact\_F8} & Sharpened cube upper bound $(8, 8, 8; L = 22) \implies F(8) \le 21$ & 1 / 1 & 21.55 & 3.18 & 80.27\,MB \\
+\texttt{post600\_tight} & Post-600 tight box $(6, 8, 13; L = 25)$ ($V = 624$, $L^2 - V = 1$) & 1 / 1 & 38.68 & 5.11 & 135.79\,MB \\
+\midrule
+\textbf{Total} & \textbf{All 300 targets (\texttt{s VERIFIED UNSAT})} & \textbf{300 / 300} & \textbf{1062.97} & \textbf{175.22} & \textbf{4.56\,GB} \\
+\bottomrule
+\end{tabular}}
+\caption{Complete 300/300 \texttt{CaDiCaL 3.1.0} binary LRAT + \texttt{cake\_lpr} verification summary (wall time: 457.03\,s on 3 workers; full per-box SHA-256 receipts in \texttt{proofs/lrat\_certification\_receipts.json}). Note that boxes with $r \le 2$ are already proved unconditionally in Lean~4, and boxes with $\lfloor\sqrt{rst}\rfloor + 1 > rs$ are trivially impossible because every $(x, y)$-pair occurs at most once.}
+\label{tab:lrat}
+\end{table}
+
+\begin{remark}[Transparent disclosure of non-LRAT results]
+Two additional computational results sit outside the 300-box \texttt{cake\_lpr} total and are archived separately under \path{proofs/non_lrat_logs/}:
+\begin{enumerate}
+  \item The post-600 tight box $(7, 8, 13; 27)$ ($V = 728$, $L^2 - V = 1$) timed out under \texttt{CaDiCaL} binary LRAT at our 180\,s per-box cap; it was solved UNSAT by Kissat in $166.27$\,s without an archived LRAT proof (\path{proofs/non_lrat_logs/kissat_post600_shortlist.log}) and is therefore excluded from the 300-box \texttt{cake\_lpr} tally.
+  \item Our frontier dynamic-programming solver (\path{src/chain_dp.cpp}) computed exact $F(r, s, t)$ across $5{,}933$ boxes ($4{,}983$ with $r = 2$, $755$ with $r = 3$, and $195$ with $r = 4$) with zero violations ($\min(rst - L^2) = 0$; archived summary in \path{proofs/non_lrat_logs/chain_dp_5933_summary.json}).
+\end{enumerate}
+\end{remark}
+
+Because archiving 4.56\,GB of binary LRAT proofs directly inside a Git repository is impractical, \path{proofs/lrat_certification_receipts.json} stores the exact \texttt{cnf\_sha256} and \texttt{blrat\_sha256} digests for all 300 boxes, \path{verify_all.py} regenerates and SHA-256-verifies all 300 CNFs deterministically in $< 1$\,s, and \path{proofs/samples/} bundles 8 representative \texttt{.cnf}/\texttt{.blrat} pairs (10.5\,MB / 10.0\,MiB total, spanning cubes $n=4,5$ and non-cubic boxes up to $(4,9,10; 19)$ and $(6,6,8; 17)$) for immediate live \texttt{cake\_lpr} replay and truncated-proof tamper testing. The remaining 292 binary LRAT traces---including $(8,8,8;22)$ ($80.27$\,MB) and $(6,8,13;25)$ ($135.79$\,MB)---are receipt-attested in \path{proofs/lrat_certification_receipts.json} and can be independently regenerated and checked locally from the deterministic CNFs using \texttt{CaDiCaL} and \texttt{cake\_lpr}.
+
+\section{Five Verified Proof-Mechanism Barriers (B1--B5) and Dyadic Equivalence}
+\label{sec:barriers}
+
+Every natural proof architecture for $F(n) \le n^{3/2}$ ($r \ge 4$) encounters a concrete obstruction. We record five explicit, machine-checked barriers (all finite witnesses verified in \path{verify_all.py}):
+
+\begin{description}
+  \item[B1. Bilinear SOS Gram certificates (8-point hole-path witness).]
+  Attempting to prove $\Lambda(P) \le 1$ by a universal bilinear sum-of-squares certificate supported on the occupied cells and rectangle holes fails on the 8-point $2$-increasing sequence in $[4] \times [5] \times [4]$:
+  \[
+    P_{\mathrm{SOS}} = \bigl((1,1,1), (2,1,2), (1,2,3), (2,2,4), (3,3,1), (3,5,2), (4,4,3), (4,5,4)\bigr).
+  \]
+  Its induced hole graph in the $(x, y)$-projection contains the 5-vertex simple path $(1,3)\text{--}(3,1)\text{--}(2,5)\text{--}(4,2)\text{--}(1,4)$ whose endpoints lie in the same row $x = 1$, creating an odd-parity obstruction to universal bilinear Gram cancellation.
+
+  \item[B2. Binary time-cut entropy induction (5-point exact-rational refutation).]
+  Let $J = \mathbf{1}[i > k]$ split a uniform random triple from $P$ at prefix length $k$. Entropy induction via $H(J) \ge H(J \mid X) + H(J \mid Y) + H(J \mid Z)$ fails on \emph{every} prefix cut $k \in \{1, 2, 3, 4\}$ of the 5-point $2$-increasing sequence
+  \[
+    P_{\mathrm{time}} = \bigl((1,1,3), (2,2,1), (4,2,2), (1,3,4), (4,4,3)\bigr) \subset [4]^3.
+  \]
+  Specifically, $2^{5G} = 3125/4096 < 1$ ($G \approx -0.078072$\,bits) at $k \in \{1, 4\}$ and $2^{5G} = 3125/6912 < 1$ ($G \approx -0.229049$\,bits) at $k \in \{2, 3\}$.
+
+  \item[B3. Order-free pairwise $2$-comparability (5-triple directed $3$-cycle).]
+  Any proof using only pairwise $2$-comparability without global linear ordering fails because
+  \[
+    P_{\mathrm{cyc}} = \bigl\{(3,2,1), (1,1,1), (2,1,3), (3,3,3), (1,3,2)\bigr\}
+  \]
+  is pairwise $2$-comparable yet contains the directed $\prec_2$-cycle $(3,2,1) \prec_2 (1,3,2) \prec_2 (2,1,3) \prec_2 (3,2,1)$ and admits no $2$-increasing ordering. (In fact, order-free $3$-AP-free ternary blowups violate $L \le \sqrt{rst}$ exponentially!)
+
+  \item[B4. Coordinate-split entropy induction (Engine~B).]
+  Splitting a single coordinate $c \in \{X, Y, Z\}$ into two nonempty subsets $A \sqcup A^c$ induces a binary indicator $J = \mathbf{1}[c \in A]$; entropy induction asks for a coordinate cut with $G := H(J) - \sum_{d \neq c} H(J \mid d) \ge 0$. We refute this uniformly across \emph{all} 157 proper binary coordinate cuts (including all threshold cuts) via the 15-triple sequence in $[7] \times [6] \times [7]$:
+  \begin{align*}
+    P_{15} = \bigl(&
+      (1,1,2), (2,1,3), (3,2,1), (4,2,2), (3,3,3),
+      (1,4,4), (2,4,5), (4,5,3), \\
+      &(3,6,4), (5,1,6), (6,2,6), (5,3,7), (6,4,7), (7,5,5), (7,6,6)
+    \bigr).
+  \end{align*}
+  We machine-checked in Lean~4 (\texttt{engineB\_witness\_isIncreasing\textsubscript{2}}) that $P_{15}$ is $2$-increasing, and verified in exact rational arithmetic (\path{verify_all.py}) that across all 157 binary cuts,
+  \[
+    \max_{\text{157 cuts}} 2^{15 G} = \frac{3^9 \cdot 5^{15}}{2^{10} \cdot 7^{14}} = \frac{600{,}677{,}490{,}234{,}375}{694{,}500{,}426{,}597{,}376} < 1, \qquad \max G \approx -0.013959\text{ bits} < 0.
+  \]
+
+  \item[B5. Unbounded connected components at $r = 4$.]
+  As constructed in Section~\ref{sec:r3}, for every $N \ge 1$ there is an explicit $2$-increasing sequence of length $4N + 2$ in $[4] \times [2N + 2] \times [2N + 1]$ whose colored bipartite graph $G_s$ is a single connected path of $4N + 2$ edges (verified for $N \in \{1, 2, 5, 10\}$ in \path{verify_all.py}). Unlike $r \le 3$ (where Lemma~\ref{lem:paths} bounds every component to $\le 4$ edges), local bounded-component discharging cannot directly extend to $r \ge 4$.
+\end{description}
+
+\begin{remark}[Dyadic time-cut tensor amplification]
+In a dyadic time-cut recursion bounding cross-pairs between left and right halves by non-recurring boundary states, lexicographic tensor powering amplifies any subpolynomial overhead $(rst)^{o(1)}$ into $F(n) \le n^{3/2 + o(1)}$; consequently, even a polylogarithmic cross-pair bound already captures the conjectured $3/2$ exponent up to $o(1)$.
+\end{remark}
+
+\section{Reproducibility and Verification}
+\label{sec:repro}
+
+The archive \path{gowers-long-2inc-certs} ships with strict SHA-256 integrity (\path{SHA256SUMS}) and three independent verification paths:
+\begin{enumerate}
+  \item \textbf{Zero-dependency offline audit ($\approx 1$\,s):} \texttt{python3 -O -B verify\_all.py} validates \path{SHA256SUMS}, audits all Lean~4 files for zero forbidden tokens, regenerates and SHA-256-verifies all 300 CNFs against \path{proofs/lrat_certification_receipts.json}, matches all 8 bundled \texttt{.cnf}/\texttt{.blrat} pairs (10.5\,MB / 10.0\,MiB), verifies the $r=3$ sharp family, $r=4$ unbounded paths, and barriers B1--B5 in exact rational arithmetic, and runs negative controls.
+  \item \textbf{Live \texttt{cake\_lpr} replay \& tamper test:} \texttt{python3 -O -B verify\_all.py --replay-cake-lpr} runs \texttt{cake\_lpr} live on all 8 bundled binary LRAT proofs (requiring \texttt{s VERIFIED UNSAT}) and verifies that a truncated LRAT proof is strictly rejected.
+  \item \textbf{Standalone Lean~4 kernel check:} Inside \path{lean/}, running \texttt{lake exe cache get \&\& lake build \&\& lake env lean AxiomAudit.lean} builds the full 1,069-line package against Lean~\texttt{v4.33.1} + Mathlib~\texttt{v4.33.1}~\cite{demoura2021lean4} and confirms standard axioms only for all 7 theorems in Table~\ref{tab:gl-lean}.
+\end{enumerate}
+
+\section*{Acknowledgments}
+Third-party problem definitions in \path{lean/GowersLongCerts/Defs.lean} are adapted verbatim from Google DeepMind's \texttt{FormalConjectures} repository under the Apache-2.0 license (attributed in \path{NOTICE}; full license text in \path{LICENSE-APACHE-2.0}).
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

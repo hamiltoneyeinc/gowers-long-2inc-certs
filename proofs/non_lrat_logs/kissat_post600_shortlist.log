@@ -1,0 +1,5 @@
+[BOX] (6,8,13) L=25 (rst=624, L^2=625): UNSAT in 35.19s
+[BOX] (7,8,13) L=27 (rst=728, L^2=729): UNSAT in 166.27s
+[BOX] (7,10,12) L=29 (rst=840, L^2=841): TIMEOUT in 180.07s
+[BOX] (8,8,15) L=31 (rst=960, L^2=961): TIMEOUT in 180.07s
+[BOX] (8,10,12) L=31 (rst=960, L^2=961): TIMEOUT in 180.18s

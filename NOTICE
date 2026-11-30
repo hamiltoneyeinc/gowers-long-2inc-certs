@@ -1,0 +1,17 @@
+THIRD-PARTY NOTICES AND ATTRIBUTION
+
+1. Google DeepMind FormalConjectures (Apache License 2.0)
+   File: lean/GowersLongCerts/Defs.lean
+   The formal predicate definitions `IsIncreasing` and `maximalLength` in namespace
+   `Arxiv.«1609.08688»` are adapted verbatim from Google DeepMind's
+   `formal-conjectures` repository
+   (https://github.com/google-deepmind/formal-conjectures, Apache-2.0 license)
+   so that every Lean 4 theorem in this repository aligns identically with the
+   benchmark statement of the Loh / Gowers-Long conjecture (arXiv:1609.08688).
+
+   Copyright 2025-2026 The Formal Conjectures Authors (Google DeepMind).
+   Licensed under the Apache License, Version 2.0 (full license text bundled in
+   LICENSE-APACHE-2.0 at the root of this repository); you may not use these
+   definitions except in compliance with the License. You may obtain a copy of
+   the License at:
+       http://www.apache.org/licenses/LICENSE-2.0

@@ -1,0 +1,11 @@
+name = "gowers_long_2inc_certs"
+version = "1.0.0"
+defaultTargets = ["GowersLongCerts"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "GowersLongCerts"
