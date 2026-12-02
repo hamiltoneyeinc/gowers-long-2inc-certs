@@ -1,0 +1,25 @@
+-- gowers-long-2inc-certs v1.1.0 axiom audit
+-- generated: 2026-11-30 09:06 EST
+-- toolchain: leanprover/lean4:v4.33.1; Mathlib v4.33.1
+-- command: lake build && lake env lean AxiomAudit.lean  (lean/ directory)
+-- lake build: 0 errors, 0 warnings; AxiomAudit.lean exit 0
+-- output:
+'Lane2.Wave1.pow_three_le_maximalLength_of_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lane2.Wave1.not_maximalLength_le_strong_of_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.R3.box_two_linear_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.R3.box_two_sq_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.R3.box_three_linear_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.R3.box_three_sq_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.R3.engineB_witness_isIncreasing₂' depends on axioms: [propext, Quot.sound]
+'GowersLongCerts.maximalLength_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.maximalLength_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.maximalLength_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.maximalLength_ge_of_isSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.box_three_sharp_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.barrier_B1_SOS_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.barrier_B2_timecut_refutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.barrier_B3_pairwise_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.barrier_B4_engineB_all_157_cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GowersLongCerts.r4Seq_eq_paper' depends on axioms: [propext]
+'GowersLongCerts.barrier_B5_r4_unbounded_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- exit=0

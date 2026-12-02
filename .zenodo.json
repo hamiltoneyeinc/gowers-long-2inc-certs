@@ -1,7 +1,7 @@
 {
   "title": "gowers-long-2inc-certs: Lean 4 Small-Side Proofs, Cyclic Box Lift, 300-Box cake_lpr Certification (r >= 3, rst <= 600 & F(8) <= 21), and Five Verified Barriers for the Gowers-Long Conjecture",
   "upload_type": "software",
-  "description": "Machine-checked Lean 4 (v4.33.1, Mathlib; 1,069 lines, 7 audited theorems, zero sorry, standard axioms only) proofs of the 3-fold cyclic box-lift theorem and sharp r <= 2 and r <= 3 bounds (both 5L <= 4(Y+Z) and L^2 <= 3YZ via discharging), 300/300 CaDiCaL 3.1.0 binary LRAT + cake_lpr verified UNSAT certificates covering all 293 non-cubic boxes with r >= 3, rst <= 600, and L = isqrt(rst)+1 <= rs (r <= 2 proved in Lean), cubes n = 4..8, sharpened cube bound F(8) <= 21, and (6,8,13;25) (with 8 representative .cnf/.blrat pairs [10.5 MB] bundled for live cake_lpr replay), plus five verified barrier witnesses (B1-B5) and dyadic equivalence for the Loh / Gowers-Long conjecture (arXiv:1609.08688). General r >= 4 remains open. Multi-licensed: code and Lean proofs under MIT (LICENSE), manuscript/data under CC-BY-4.0 (LICENSE-DATA), and adapted FormalConjectures definitions in lean/GowersLongCerts/Defs.lean under Apache-2.0 (LICENSE-APACHE-2.0 and NOTICE).",
+  "description": "Machine-checked Lean 4 (v4.33.1, Mathlib; 1,612 lines across 6 files, 18 audited theorems, zero sorry, zero native_decide, standard axioms only) proofs of the 3-fold cyclic box-lift theorem, sharp r <= 2 and r <= 3 bounds (both 5L <= 4(Y+Z) and L^2 <= 3YZ via discharging, with sharpness family (3, 3m, m) proved for all m), exact cube values F(2) = 2, F(3) = 4, F(4) = 8, the square lower bound n^(3/2) <= F(n) for every perfect square n, and all five proof-mechanism barriers B1-B5 (including all 157 Engine B cuts and the universal r = 4 unbounded path family for every N), paired with 300/300 CaDiCaL 3.1.0 binary LRAT + cake_lpr verified UNSAT certificates covering all 293 non-cubic boxes with r >= 3, rst <= 600, and L = isqrt(rst)+1 <= rs (r <= 2 proved in Lean), cubes n = 4..8, sharpened cube bound F(8) <= 21, and (6,8,13;25) (with 8 representative .cnf/.blrat pairs [10.5 MB] bundled for live cake_lpr replay). General r >= 4 remains open. Multi-licensed: code and Lean proofs under MIT (LICENSE), manuscript/data under CC-BY-4.0 (LICENSE-DATA), and adapted FormalConjectures definitions in lean/GowersLongCerts/Defs.lean under Apache-2.0 (LICENSE-APACHE-2.0 and NOTICE).",
   "creators": [
     {
       "name": "Hamilton, Christopher",
@@ -18,7 +18,7 @@
     "cake_lpr",
     "extremal combinatorics"
   ],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publication_date": "2026-11-30",
   "related_identifiers": [
     {

@@ -7,3 +7,14 @@ import GowersLongCerts
 #print axioms GowersLongCerts.R3.box_three_linear_bound
 #print axioms GowersLongCerts.R3.box_three_sq_bound
 #print axioms GowersLongCerts.R3.engineB_witness_isIncreasing₂
+#print axioms GowersLongCerts.maximalLength_two
+#print axioms GowersLongCerts.maximalLength_three
+#print axioms GowersLongCerts.maximalLength_four
+#print axioms GowersLongCerts.maximalLength_ge_of_isSquare
+#print axioms GowersLongCerts.box_three_sharp_family
+#print axioms GowersLongCerts.barrier_B1_SOS_witness
+#print axioms GowersLongCerts.barrier_B2_timecut_refutation
+#print axioms GowersLongCerts.barrier_B3_pairwise_cycle
+#print axioms GowersLongCerts.barrier_B4_engineB_all_157_cuts
+#print axioms GowersLongCerts.r4Seq_eq_paper
+#print axioms GowersLongCerts.barrier_B5_r4_unbounded_paths
