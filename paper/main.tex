@@ -461,7 +461,7 @@ $(8,10,12;31)$ & 960 & 961 & Time limit & 180.18 & No \\
 \label{tab:kissat}
 \end{table}
 
-The second is an exact dynamic program, \path{src/chain_dp.cpp}. Its state stores the last point of each chain $\{x=j\}$, and it branches only on minimal legal extensions. It computed $F(r,s,t)$ on 5,933 boxes: 4,983 with $r=2$, 755 with $r=3$, and 195 with $r=4$. The minimum of $rst-F(r,s,t)^2$ is $0$ for each $r$, so no box violates \eqref{eq:box-conj}. Figure~\ref{fig:dp} shows the coverage and the archived boxes with equality.
+The second is an exact dynamic program, \path{src/chain_dp.cpp}. Its state stores the last point of each chain $\{x=j\}$, and it branches only on minimal legal extensions. It computed $F(r,s,t)$ on 5,933 boxes: 4,983 with $r=2$, 755 with $r=3$, and 195 with $r=4$. The minimum of $rst-F(r,s,t)^2$ is $0$ for each $r$, so no box violates \eqref{eq:box-conj}. Figure~\ref{fig:dp} summarizes coverage and equality cases.
 
 \begin{figure}[!htbp]
 \centering
@@ -615,7 +615,7 @@ The offline audit checks every file digest, scans the Lean sources for forbidden
 
 The smallest open side is $r=4$, and the results here describe what a proof must do. It must be tight at many unrelated shapes, since the dynamic program finds equality at $(4,4,4)$, $(4,6,6)$ and $(4,5,20)$. It must also use global information. Barrier B5 excludes arguments on bounded components, B3 excludes arguments that forget the order, and B2 and B4 show that one well-chosen cut does not always exist.
 
-The evidence also has limits. Certificates up to volume 600 do not bound larger boxes, and a counterexample could first appear at any volume above 600. By Theorem~\ref{thm:boxlift}, a single box with $L^2>rst$ would refute the conjecture, so the informative targets are those with $L^2=rst+1$. The first undecided ones in our runs are $(7,10,12;29)$, $(8,8,15;31)$ and $(8,10,12;31)$. A checked proof for $(7,8,13;27)$ is the natural next certificate, because a solver already reports that target as unsatisfiable.
+The evidence also has limits. The uniform certification extends through volume 600. Any counterexample would therefore have volume greater than 600. By Theorem~\ref{thm:boxlift}, a single box with $L^2>rst$ would refute the conjecture, so the informative targets are those with $L^2=rst+1$. The first undecided ones in our runs are $(7,10,12;29)$, $(8,8,15;31)$ and $(8,10,12;31)$. A checked proof for $(7,8,13;27)$ is the natural next certificate, because a solver already reports that target as unsatisfiable.
 
 Two formal steps would strengthen the archive: a verified encoder, which would remove the main unverified link in Section~\ref{sec:sat}, and a Lean proof of Proposition~\ref{prop:spectral}.
 

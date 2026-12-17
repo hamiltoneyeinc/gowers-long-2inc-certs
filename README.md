@@ -4,7 +4,7 @@
 
 - **Author:** Christopher Hamilton (ORCID [0009-0007-5367-8615](https://orcid.org/0009-0007-5367-8615); `christopherhamiltonresearch@gmail.com`), Independent Researcher
 - **Target Problem:** Loh / Gowers–Long Conjecture for $2$-Increasing Sequences of Triples (`arXiv:1609.08688`, Conjecture 1.8; Google DeepMind `FormalConjectures` `Arxiv.«1609.08688».maximalLength_le_strong`)
-- **Preprint PDF (16 pages, v1.2.0):** [`paper/main.pdf`](paper/main.pdf) (SHA-256 `e37260d433d04a4fe3e6d9edafd662a6708f768e9e6809515c438ac189612c3b`; [LaTeX source](paper/main.tex), [figure script](paper/make_figures.py))
+- **Preprint PDF (15 pages, v1.2.0):** [`paper/main.pdf`](paper/main.pdf) (SHA-256 `dce4663e297359dc2c41c5e47de0112ccc177e5adce26540b7dafb9f59bb0355`; [LaTeX source](paper/main.tex), [figure script](paper/make_figures.py))
 - **Zenodo DOI (`v1.2.0`):** [`10.5281/zenodo.25334628`](https://doi.org/10.5281/zenodo.25334628) (evergreen concept DOI: [`10.5281/zenodo.24685664`](https://doi.org/10.5281/zenodo.24685664); previous `v1.1.0`: [`10.5281/zenodo.24755023`](https://doi.org/10.5281/zenodo.24755023))
 - **Overview & Portfolio:** https://hamiltoneyeinc.github.io/
 
