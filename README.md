@@ -1,10 +1,10 @@
 # `gowers-long-2inc-certs`
 
-**Machine-Checked Small-Side Bounds, 300-Box `cake_lpr` Certification, and Proof-Mechanism Barriers for the Gowers–Long Conjecture**
+**Machine-Checked Small-Side Bounds, 300-Target `cake_lpr` Certification, and Proof-Mechanism Barriers for the Gowers–Long Conjecture**
 
 - **Author:** Christopher Hamilton (ORCID [0009-0007-5367-8615](https://orcid.org/0009-0007-5367-8615); `christopherhamiltonresearch@gmail.com`), Independent Researcher
 - **Target Problem:** Loh / Gowers–Long Conjecture for $2$-Increasing Sequences of Triples (`arXiv:1609.08688`, Conjecture 1.8; Google DeepMind `FormalConjectures` `Arxiv.«1609.08688».maximalLength_le_strong`)
-- **Preprint PDF (15 pages, v1.2.0):** [`paper/main.pdf`](paper/main.pdf) (SHA-256 `ece2622a79ca5887ab1acafd1e3ee33b7b3e4106c1d350c93ea23a7c651f0c7f`; [LaTeX source](paper/main.tex), [figure script](paper/make_figures.py))
+- **Preprint PDF (16 pages, v1.2.0):** [`paper/main.pdf`](paper/main.pdf) (SHA-256 `e37260d433d04a4fe3e6d9edafd662a6708f768e9e6809515c438ac189612c3b`; [LaTeX source](paper/main.tex), [figure script](paper/make_figures.py))
 - **Zenodo DOI (`v1.2.0`):** [`10.5281/zenodo.25334628`](https://doi.org/10.5281/zenodo.25334628) (evergreen concept DOI: [`10.5281/zenodo.24685664`](https://doi.org/10.5281/zenodo.24685664); previous `v1.1.0`: [`10.5281/zenodo.24755023`](https://doi.org/10.5281/zenodo.24755023))
 - **Overview & Portfolio:** https://hamiltoneyeinc.github.io/
 
@@ -12,7 +12,7 @@
 
 ## Abstract
 
-A sequence of integer triples is 2-increasing if every earlier triple is strictly smaller than every later triple in at least two of the three coordinates. Loh, and Gowers and Long, conjectured that the maximum length F(n) of such a sequence in {1,...,n}^3 is at most n^(3/2). Equivalently, F(r,s,t) <= sqrt(rst) for every box. The conjecture remains open when the smallest side is at least four. This paper reports three kinds of evidence and keeps them separate. First, 18 audited Lean 4 theorems prove the cyclic box lift L^3 <= F(rst), linear and quadratic bounds for smallest sides two and three, the values F(2)=2, F(3)=4 and F(4)=8, and the lower bound F(n) >= n^(3/2) for perfect squares. Second, the verified checker cake_lpr accepts 300 of 300 binary LRAT refutations (4.56 GB). They cover all 293 nontrivial non-cubic boxes with smallest side at least three and volume at most 600, the cubes n=4,...,8, the sharper bound F(8) <= 21, and one box of volume 624. Third, five explicit constructions, whose combinatorial content is checked in Lean, obstruct natural proof strategies: sum-of-squares certificates, two entropy inductions, order-free arguments, and bounded-component discharging. Solver-only and dynamic-programming results are reported outside the certified total.
+A sequence of integer triples is 2-increasing if every earlier triple is strictly smaller than every later triple in at least two of the three coordinates. Loh, and Gowers and Long, conjectured that the maximum length F(n) of such a sequence in {1,...,n}^3 is at most n^(3/2). Equivalently, F(r,s,t) <= sqrt(rst) for every box. The conjecture remains open when the smallest side is at least four. This paper reports three kinds of evidence and keeps them separate. First, 18 audited Lean 4 theorems prove the cyclic box lift L^3 <= F(rst), linear and quadratic bounds for smallest sides two and three, the values F(2)=2, F(3)=4 and F(4)=8, and the lower bound F(n) >= n^(3/2) for perfect squares. Second, the verified checker cake_lpr accepts 300 of 300 binary LRAT refutations (4.56 GB). They cover all 293 nontrivial non-cubic boxes with smallest side at least three and volume at most 600, the cubes n=4,...,8, the sharper bound F(8) <= 21, and one box of volume 624. Third, five explicit constructions, whose combinatorial content is checked in Lean, obstruct natural proof strategies: bilinear sum-of-squares certificates, two entropy inductions, order-free arguments, and bounded-component discharging. Solver-only and dynamic-programming results are reported outside the certified total.
 
 ---
 
@@ -32,7 +32,7 @@ The strong Gowers–Long conjecture $F(n) \le n^{3/2}$ for general $n$ (and $F(r
 | **Non-LRAT Solver Logs & Exact DP** | `kissat 4.0.4` shortlist beyond `V = 600` (`(7,8,13;27)` UNSAT in 166.27 s; 3 targets hit 180 s time limit); 5,933 exact DP boxes (`r in {2,3,4}`, `min_slack = 0`, archived summary only without per-box output/sweep ranges) | **Non-LRAT solver log & archived C++17 DP summary** (not formally verified) | `proofs/non_lrat_logs/`, `src/chain_dp.cpp` |
 | **Dyadic Time-Cut Observation** | Lexicographic tensor powering reduces subpolynomial overhead to `n^(3/2+o(1))` | **Qualitative remark only** | `paper/main.pdf` (Remark 6.1) |
 
-All 18 audited Lean 4 theorems (1,612 lines total across 6 Lean files; recorded in `lean/AXIOM_AUDIT.txt`) build under Lean `v4.33.1` + Mathlib `v4.33.1` with **zero `sorry`**, **zero `admit`**, **zero `native_decide`/`bv_decide`**, **zero warnings**, and standard axioms `[propext, Classical.choice, Quot.sound]` only. (Note: the preserved historical `AUDIT.md` from `v1.1.0` still lists the earlier `v1.0.0` counts of 7 theorems / 1,069 lines; `lean/AXIOM_AUDIT.txt` and `paper/main.pdf` Table 4 & Table 9 reflect the actual 18 audited theorems across 1,612 lines.)
+All 18 audited Lean 4 theorems (1,612 lines total across 6 Lean files; recorded in `lean/AXIOM_AUDIT.txt`) build under Lean `v4.33.1` + Mathlib `v4.33.1` with **zero `sorry`**, **zero `admit`**, **zero `native_decide`/`bv_decide`**, **zero warnings**, and standard axioms `[propext, Classical.choice, Quot.sound]` only. (Note: the preserved historical `AUDIT.md` from `v1.1.0` still lists the earlier `v1.0.0` counts of 7 theorems / 1,069 lines; `lean/AXIOM_AUDIT.txt` and `paper/main.pdf` Table 5 & Table 9 reflect the actual 18 audited theorems across 1,612 lines.)
 
 ---
 
@@ -68,7 +68,7 @@ python3 paper/make_figures.py
 
 ## Release History
 
-- **v1.2.0 (2026-12-17, `10.5281/zenodo.25334628`):** Upgrades the manuscript (`paper/main.pdf`, 15 pages) to Rule 18 house style with two pure `Liberation Sans` vector figures (`paper/make_figures.py`, verifying all 300 LRAT receipt totals and 5,933 DP summary counts), clickable DOI/arXiv links across all 9 references, and a full forensic correction table (Table 9: 18 audited theorems / 1,612 lines, removal of nonexistent `no_5path_three_colors_y` citation, 300 targets on 299 boxes, 107 `r = 3` vs. 186 `r >= 4` non-cubic split, full 5-line Kissat log, archived DP limits, withdrawal of unarchived `V <= 220` prior-frontier claim, and explicit verification tiers for Proposition 2.2 and Remark 6.1). All Lean files, proofs, receipts, source code, and solver logs from `v1.1.0` are preserved byte-for-byte.
+- **v1.2.0 (2026-12-17, `10.5281/zenodo.25334628`):** Upgrades the manuscript (`paper/main.pdf`, 16 pages) to Rule 18 house style with two pure `Liberation Sans` vector figures (`paper/make_figures.py`, verifying all 300 LRAT receipt totals and 5,933 DP summary counts), explicit bilinear Gram derivation for B1, clickable DOI/arXiv links across all 9 references, and a full forensic correction table (Table 9: 18 audited theorems / 1,612 lines, removal of nonexistent `no_5path_three_colors_y` citation, 300 targets on 299 boxes, 107 `r = 3` vs. 186 `r >= 4` non-cubic split, full 5-line Kissat log, archived DP limits, withdrawal of unarchived `V <= 220` prior-frontier claim, and explicit verification tiers for Proposition 2.2 and Remark 6.1). All Lean files, proofs, receipts, source code, and solver logs from `v1.1.0` are preserved byte-for-byte.
 - **v1.1.0 (2026-11-30, `10.5281/zenodo.24755023`):** Added `lean/GowersLongCerts/BarriersAndExact.lean` (11 additional audited Lean 4 theorems, bringing the total to 18).
 - **v1.0.0 (2026-11-30):** Initial release with 7 audited Lean 4 theorems and 300 LRAT receipts.
 
@@ -79,7 +79,7 @@ python3 paper/make_figures.py
 ```bibtex
 @misc{hamilton2026gowerslong,
   author    = {Hamilton, Christopher},
-  title     = {Machine-Checked Small-Side Bounds, 300-Box \texttt{cake\_lpr} Certification, and Proof-Mechanism Barriers for the Gowers--Long Conjecture},
+  title     = {Machine-Checked Small-Side Bounds, 300-Target \texttt{cake\_lpr} Certification, and Proof-Mechanism Barriers for the Gowers--Long Conjecture},
   year      = {2026},
   month     = dec,
   publisher = {Zenodo},

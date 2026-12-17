@@ -136,8 +136,10 @@ def check_lrat(data: dict) -> list[dict]:
 
     total = sum(box["blrat_bytes"] for box in boxes)
     require(total == data["total_blrat_bytes"] == PAPER_LRAT_TOTAL_BYTES, "total LRAT bytes")
-    require(data["sum_cadical_seconds"] == 1062.97, "total CaDiCaL time")
-    require(data["sum_cake_lpr_seconds"] == 175.22, "total cake_lpr time")
+    sum_cadical = sum(box["cadical_s"] for box in boxes)
+    sum_cake = sum(box["cake_lpr_s"] for box in boxes)
+    require(close(sum_cadical, 1062.97, 0.006) and data["sum_cadical_seconds"] == 1062.97, "total CaDiCaL time")
+    require(close(sum_cake, 175.22, 0.006) and data["sum_cake_lpr_seconds"] == 175.22, "total cake_lpr time")
     require(data["wall_seconds"] == 457.03, "wall time")
 
     require(dict(Counter(box["r"] for box in boxes)) == PAPER_LRAT_BY_R, "targets by smallest side")
@@ -242,7 +244,7 @@ def fig1_lrat_certificates(boxes: list[dict], png: bool) -> None:
     other = {r: total[r] - noncubic[r] for r in sides}
     ax = add_axes_inches(fig, 4.72, 0.48, 1.68, 1.82)
     ax.bar(sides, [noncubic[r] for r in sides], width=0.66, color=BLUE, edgecolor=BLACK, linewidth=0.6,
-           label="Non-cubic", zorder=2)
+           label="Non-cubic, V ≤ 600", zorder=2)
     ax.bar(sides, [other[r] for r in sides], bottom=[noncubic[r] for r in sides], width=0.66, color=ORANGE,
            edgecolor=BLACK, linewidth=0.6, label="Other targets", zorder=2)
     for r in sides:

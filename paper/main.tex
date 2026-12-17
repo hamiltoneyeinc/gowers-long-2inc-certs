@@ -21,7 +21,7 @@
   linkcolor=linkblue,
   citecolor=linkblue,
   urlcolor=linkblue,
-  pdftitle={Machine-Checked Small-Side Bounds, 300-Box cake\_lpr Certification, and Proof-Mechanism Barriers for the Gowers-Long Conjecture},
+  pdftitle={Machine-Checked Small-Side Bounds, 300-Target cake\_lpr Certification, and Proof-Mechanism Barriers for the Gowers-Long Conjecture},
   pdfauthor={Christopher Hamilton},
   pdfsubject={Version 1.2.0, doi:10.5281/zenodo.25334628}
 }
@@ -57,7 +57,7 @@
 \DeclareUrlCommand\lean{\urlstyle{tt}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
-\title{Machine-Checked Small-Side Bounds, 300-Box \texttt{cake\_lpr} Certification,\\
+\title{Machine-Checked Small-Side Bounds, 300-Target \texttt{cake\_lpr} Certification,\\
 and Proof-Mechanism Barriers for the Gowers--Long Conjecture}
 
 \author{Christopher Hamilton\\
@@ -73,7 +73,7 @@ and Proof-Mechanism Barriers for the Gowers--Long Conjecture}
 
 \begin{abstract}
 \noindent
-A sequence of integer triples is $2$-increasing if every earlier triple is strictly smaller than every later triple in at least two of the three coordinates. Loh, and Gowers and Long, conjectured that the maximum length $F(n)$ of such a sequence in $\{1,\dots,n\}^3$ is at most $n^{3/2}$. Equivalently, $F(r,s,t) \le \sqrt{rst}$ for every box. The conjecture remains open when the smallest side is at least four. This paper reports three kinds of evidence and keeps them separate. First, 18 audited Lean~4 theorems prove the cyclic box lift $L^3 \le F(rst)$, linear and quadratic bounds for smallest sides two and three, the values $F(2)=2$, $F(3)=4$ and $F(4)=8$, and the lower bound $F(n) \ge n^{3/2}$ for perfect squares. Second, the verified checker \cakelpr{} accepts 300 of 300 binary LRAT refutations (4.56\,GB). They cover all 293 nontrivial non-cubic boxes with smallest side at least three and volume at most 600, the cubes $n=4,\dots,8$, the sharper bound $F(8) \le 21$, and one box of volume 624. Third, five explicit constructions, whose combinatorial content is checked in Lean, obstruct natural proof strategies: sum-of-squares certificates, two entropy inductions, order-free arguments, and bounded-component discharging. Solver-only and dynamic-programming results are reported outside the certified total.
+A sequence of integer triples is $2$-increasing if every earlier triple is strictly smaller than every later triple in at least two of the three coordinates. Loh, and Gowers and Long, conjectured that the maximum length $F(n)$ of such a sequence in $\{1,\dots,n\}^3$ is at most $n^{3/2}$. Equivalently, $F(r,s,t) \le \sqrt{rst}$ for every box. The conjecture remains open when the smallest side is at least four. This paper reports three kinds of evidence and keeps them separate. First, 18 audited Lean~4 theorems prove the cyclic box lift $L^3 \le F(rst)$, linear and quadratic bounds for smallest sides two and three, the values $F(2)=2$, $F(3)=4$ and $F(4)=8$, and the lower bound $F(n) \ge n^{3/2}$ for perfect squares. Second, the verified checker \cakelpr{} accepts 300 of 300 binary LRAT refutations (4.56\,GB). They cover all 293 nontrivial non-cubic boxes with smallest side at least three and volume at most 600, the cubes $n=4,\dots,8$, the sharper bound $F(8) \le 21$, and one box of volume 624. Third, five explicit constructions, whose combinatorial content is checked in Lean, obstruct natural proof strategies: bilinear sum-of-squares certificates, two entropy inductions, order-free arguments, and bounded-component discharging. Solver-only and dynamic-programming results are reported outside the certified total.
 \end{abstract}
 
 \section{Introduction}
@@ -435,7 +435,7 @@ The first two categories contain every sorted non-cubic box with $r \ge 3$, $rst
 
 Together with the small-side bounds, these targets give a uniform statement: $F(r,s,t) \le \sqrt{rst}$ for every box with $rst \le 600$. Section~\ref{sec:small} covers $r \le 3$, the injection above covers the trivial boxes, and the certificates cover the rest. For cubes, the certificates give $F(5) \le 11$, $F(6) \le 14$, $F(7) \le 18$ and $F(8) \le 21$. The last bound is stricter than $\lfloor 8^{3/2} \rfloor = 22$. The receipt category is named \lean{cube_exact_F8}, but it certifies only this upper bound. We do not claim that $F(8)=21$.
 
-A Git repository cannot hold 4.56\,GB of proofs. The archive therefore bundles eight \texttt{.cnf} and \texttt{.blrat} pairs (10.5\,MB, or 10.0\,MiB) for live replay: $(4,4,4;9)$, $(4,5,6;11)$, $(5,5,5;12)$, $(4,7,8;15)$, $(4,8,9;17)$, $(6,6,8;17)$, $(3,8,15;19)$ and $(4,9,10;19)$. The other 292 proofs, including those for $(8,8,8;22)$ and $(6,8,13;25)$, are attested by SHA-256 digests in \path{proofs/lrat_certification_receipts.json}. The file stores the digest of every formula and every proof. The script \path{verify_all.py} regenerates all 300 formulas and compares their digests. A reader can rebuild any missing proof from its formula with \texttt{CaDiCaL} and \cakelpr.
+To keep the Git archive lightweight, we do not bundle all 4.56\,GB of proofs. The archive therefore bundles eight \texttt{.cnf} and \texttt{.blrat} pairs (10.5\,MB, or 10.0\,MiB) for live replay: $(4,4,4;9)$, $(4,5,6;11)$, $(5,5,5;12)$, $(4,7,8;15)$, $(4,8,9;17)$, $(6,6,8;17)$, $(3,8,15;19)$ and $(4,9,10;19)$. The other 292 proofs, including those for $(8,8,8;22)$ and $(6,8,13;25)$, are attested by SHA-256 digests in \path{proofs/lrat_certification_receipts.json}. The file stores the digest of every formula and every proof. The script \path{verify_all.py} regenerates all 300 formulas and compares their digests. A reader can rebuild any missing proof from its formula with \texttt{CaDiCaL} and \cakelpr.
 
 \subsection{Uncertified Results}
 
@@ -497,15 +497,19 @@ B5 & Discharging on bounded components & $4N+2$ triples in $[4]\times[2N+2]\time
 
 \subsection{Finite Witnesses}
 
-\paragraph{B1: sum-of-squares certificates.} One could try to prove $\Lambda(P) \le 1$ by a universal bilinear sum-of-squares certificate supported on the occupied cells and the rectangle holes. Consider the $2$-increasing sequence
+\paragraph{B1: bilinear sum-of-squares certificates.} By Cauchy--Schwarz over $w$, the bound $\Lambda(P) \le 1$ is equivalent to the biquadratic inequality
+\[
+  Q_P(p,q) := \Bigl(\sum_x p_x^2\Bigr)\Bigl(\sum_y q_y^2\Bigr) - \sum_z \Bigl(\sum_{(x,y,z)\in P} p_x q_y\Bigr)^2 \ge 0.
+\]
+A bilinear sum-of-squares certificate writes $Q_P(p,q) = \sum_\alpha \bigl(\sum_{x,y} c_{\alpha,x,y}\,p_x q_y\bigr)^2$, assigning a vector $v_{x,y}$ to each cell $(x,y)$. Consider the $2$-increasing sequence
 \[
   P_{\mathrm{SOS}} = \bigl((1,1,1),(2,1,2),(1,2,3),(2,2,4),(3,3,1),(3,5,2),(4,4,3),(4,5,4)\bigr).
 \]
-Two triples on the same level $z$ at $(x_1,y_1)$ and $(x_2,y_2)$ define a hole edge between the cells $(x_1,y_2)$ and $(x_2,y_1)$. For $P_{\mathrm{SOS}}$ no hole is occupied, and the hole edges form exactly the simple path
+Matching $p_x^2 q_y^2$ gives $\|v_{x,y}\|_2^2 = 0$ (so $v_{x,y}=0$) on occupied cells and $\|v_{x,y}\|_2^2 = 1$ on unoccupied cells (holes). Two triples on the same level $z$ at $(x_1,y_1)$ and $(x_2,y_2)$ contribute the cross term $-2\,p_{x_1}q_{y_1}p_{x_2}q_{y_2} = -2\,(p_{x_1}q_{y_2})(p_{x_2}q_{y_1})$, defining a hole edge between $h_1=(x_1,y_2)$ and $h_2=(x_2,y_1)$. For $P_{\mathrm{SOS}}$ no hole is occupied, and the four hole edges form the five-vertex path
 \[
   (1,3) \;\text{--}\; (3,1) \;\text{--}\; (2,5) \;\text{--}\; (4,2) \;\text{--}\; (1,4).
 \]
-Both endpoints lie in the row $x=1$. This is an odd-parity obstruction to universal bilinear Gram cancellation.
+Each cross term forces $2\langle v_{h_1}, v_{h_2}\rangle = -2$, hence $v_{h_2} = -v_{h_1}$ because both vectors are unit length. Stepping along the four edges yields $v_{(1,4)} = (-1)^4 v_{(1,3)} = v_{(1,3)}$, so $\langle v_{(1,3)}, v_{(1,4)}\rangle = 1$. Yet $p_1^2 q_3 q_4$ has coefficient $0$ in $Q_{P_{\mathrm{SOS}}}$ (no level $z$ holds two triples with $x=1$), forcing $2\langle v_{(1,3)}, v_{(1,4)}\rangle = 0$, a contradiction. Thus $Q_{P_{\mathrm{SOS}}}$ admits no bilinear sum-of-squares certificate.
 
 \paragraph{B2: time cuts.} Split a uniform random triple of $P$ at prefix length $k$, and let $J = \mathbf 1[i>k]$. The induction needs a cut with
 \[
@@ -597,7 +601,7 @@ python3 paper/make_figures.py
 \end{verbatim}
 }
 
-The offline audit checks every file digest, scans the Lean sources for forbidden tokens, and regenerates all 300 formulas. It also matches the eight bundled pairs, tests the $r=3$ and $r=4$ families, recomputes barriers B1 to B4 in exact rational arithmetic, and runs two negative controls. The replay option needs \cakelpr{} on the search path. It also cuts the smallest bundled proof in half and confirms that the checker rejects it. The figure script recomputes every total in Table~\ref{tab:lrat} from the per-target receipts and stops if a value differs.
+The offline audit checks every file digest, scans the Lean sources for forbidden tokens, and regenerates all 300 formulas. It also matches the eight bundled pairs, tests the $r=3$ and $r=4$ families, recomputes barriers B1 to B4 in exact rational arithmetic, and runs two negative controls. The replay option needs \cakelpr{} on the search path. It also cuts the smallest bundled proof in half and confirms that the checker rejects it. The figure script sums per-target bytes and solver/checker times across all 300 receipts, checks the stored run-summary wall time (457.03\,s), and stops if any value differs from Table~\ref{tab:lrat}.
 
 \section{Related Work}
 \label{sec:related}
@@ -611,7 +615,7 @@ The offline audit checks every file digest, scans the Lean sources for forbidden
 
 The smallest open side is $r=4$, and the results here describe what a proof must do. It must be tight at many unrelated shapes, since the dynamic program finds equality at $(4,4,4)$, $(4,6,6)$ and $(4,5,20)$. It must also use global information. Barrier B5 excludes arguments on bounded components, B3 excludes arguments that forget the order, and B2 and B4 show that one well-chosen cut does not always exist.
 
-The evidence also has limits. Certificates up to volume 600 do not bound larger boxes, and a counterexample could first appear at any volume. By Theorem~\ref{thm:boxlift}, a single box with $L^2>rst$ would refute the conjecture, so the informative targets are those with $L^2=rst+1$. The first undecided ones in our runs are $(7,10,12;29)$, $(8,8,15;31)$ and $(8,10,12;31)$. A checked proof for $(7,8,13;27)$ is the natural next certificate, because a solver already reports that target as unsatisfiable.
+The evidence also has limits. Certificates up to volume 600 do not bound larger boxes, and a counterexample could first appear at any volume above 600. By Theorem~\ref{thm:boxlift}, a single box with $L^2>rst$ would refute the conjecture, so the informative targets are those with $L^2=rst+1$. The first undecided ones in our runs are $(7,10,12;29)$, $(8,8,15;31)$ and $(8,10,12;31)$. A checked proof for $(7,8,13;27)$ is the natural next certificate, because a solver already reports that target as unsatisfiable.
 
 Two formal steps would strengthen the archive: a verified encoder, which would remove the main unverified link in Section~\ref{sec:sat}, and a Lean proof of Proposition~\ref{prop:spectral}.
 
@@ -633,7 +637,7 @@ Table~\ref{tab:changes} lists the corrections made in this version. No theorem, 
 Topic & v1.1.0 text & Correction in v1.2.0 \\
 \midrule
 Lean counts & 7 theorems, 1,069 lines & 18 audited theorems, 1,612 lines in six files. The audit log \path{AUDIT.md} of v1.1.0 has the same old counts. \\
-Omitted theorems & Not mentioned & $F(2)$, $F(3)$, $F(4)$, the square lower bound, and the sharp family for every $m$ are Lean theorems. \\
+Omitted Lean theorems & $F(2)$, $F(3)$, $F(4)$, and squares omitted; $(3,3m,m)$ stated without Lean attribution & $F(2)$, $F(3)$, $F(4)$, the square lower bound, and the sharp family for every $m$ are all attributed to their Lean theorems. \\
 Five-edge paths & Cites a second lemma, \lean{no_5path_three_colors_y} & No such lemma exists in the source. The one lemma \lean{no_5path_three_colors_z} covers both orientations by reversal. \\
 Barrier tier & Pen-and-paper proofs and exact fractions; B5 checked for four values of $N$ & The witnesses of B1 to B5 are proved in Lean, with B5 for every $N$. The remaining pen-and-paper links are now listed. \\
 Box count & 300 boxes & 300 targets on 299 boxes, because $(8,8,8)$ occurs at $L=22$ and $L=23$. \\
@@ -642,7 +646,7 @@ Side $r=3$ targets & Overlap not stated & 107 of the 293 non-cubic targets have 
 Kissat log & One result reported & All five lines are reported, including three time limits. \\
 Dynamic program & Summary cited without limits & The archive lacks per-box output and sweep ranges. This is now stated. \\
 Earlier frontier & Prior checks said to reach $rst \le 220$ & No source is archived, so the claim is withdrawn. The value 220 is only a receipt category. \\
-Unformalized results & Tier not stated & Proposition~\ref{prop:spectral} and Remark~\ref{rem:dyadic} are marked as not formalized. \\
+Unformalized results & Proposition~\ref{prop:spectral} tier unstated; Remark~\ref{rem:dyadic} noted as qualitative & Both Proposition~\ref{prop:spectral} and Remark~\ref{rem:dyadic} are explicitly marked as not formalized. \\
 \bottomrule
 \end{tabular}
 \caption{Corrections to the v1.1.0 manuscript. Each entry was checked against the Lean sources, the receipts, the solver logs or the scripts. None of them changes a mathematical statement that was proved or certified.}
@@ -651,7 +655,7 @@ Unformalized results & Tier not stated & Proposition~\ref{prop:spectral} and Rem
 
 \section*{Availability}
 
-The source, proofs, receipts and manuscript are at \url{https://github.com/hamiltoneyeinc/gowers-long-2inc-certs}. Version~1.2.0 is archived at \doi{10.5281/zenodo.25334628}, and \doi{10.5281/zenodo.24685664} always resolves to the latest version.
+The source, proofs, receipts and manuscript are at \url{https://github.com/hamiltoneyeinc/gowers-long-2inc-certs}. Version~1.2.0 is assigned Zenodo DOI \doi{10.5281/zenodo.25334628}, and concept DOI \doi{10.5281/zenodo.24685664} resolves to the latest published version.
 
 Three licenses apply. Code, Lean proofs and verifiers are under the MIT License (\path{LICENSE}). The manuscript, the documentation, the LRAT receipt tables and the bundled proof certificates are under the Creative Commons Attribution 4.0 International License (\path{LICENSE-DATA}). The definitions adapted from \texttt{FormalConjectures} remain under the Apache License~2.0 (\path{LICENSE-APACHE-2.0}, with attribution in \path{NOTICE}).
 

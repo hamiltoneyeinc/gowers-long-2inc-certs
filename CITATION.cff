@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use these Lean 4 proofs, cake_lpr LRAT certificates, or barrier witnesses, please cite this work."
 type: software
-title: "Machine-Checked Small-Side Bounds, 300-Box cake_lpr Certification, and Proof-Mechanism Barriers for the Gowers-Long Conjecture"
+title: "Machine-Checked Small-Side Bounds, 300-Target cake_lpr Certification, and Proof-Mechanism Barriers for the Gowers–Long Conjecture"
 authors:
   - family-names: Hamilton
     given-names: Christopher
